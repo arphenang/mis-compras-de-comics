@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0738c9">
+<meta name="description" content="Lleva la cuenta de tus compras de cómics y de cuánto gastas al año.">
+<title>Mis compras de cómics</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#141414; --paper:#ffd83d; --paper2:#ffe873; --blue:#0738c9; --blue2:#0b63e5;
+  --red:#e51f25; --white:#fffdf4; --cyan:#17b6e8; --shadow:6px 6px 0 var(--ink);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; color:var(--ink);
+  font-family:"Comic Neue","Comic Sans MS","Segoe UI",system-ui,sans-serif;
+  background:
+    radial-gradient(circle, rgba(20,20,20,.18) 1.6px, transparent 1.7px) 0 0/18px 18px,
+    linear-gradient(160deg,var(--paper2),var(--paper));
+  min-height:100vh;
+}
+.wrap{max-width:880px;margin:0 auto;padding:16px 14px 48px}
+header{text-align:center;margin:8px 0 18px}
+h1{
+  font-family:Bangers,"Arial Black",sans-serif;font-weight:400;letter-spacing:.04em;
+  font-size:clamp(2.6rem,10vw,4.6rem);line-height:.95;margin:0;color:var(--white);
+  -webkit-text-stroke:2px var(--ink);
+  text-shadow:4px 4px 0 var(--red),8px 8px 0 var(--ink);
+}
+.tagline{
+  display:inline-block;margin-top:12px;background:var(--white);border:3px solid var(--ink);
+  box-shadow:4px 4px 0 var(--ink);padding:4px 14px;font-weight:700;transform:rotate(-1deg);
+}
+.panel{background:var(--white);border:4px solid var(--ink);box-shadow:var(--shadow);padding:16px;margin:0 0 20px}
+.hero{
+  position:relative;overflow:hidden;color:#fff;text-align:center;
+  background:
+    repeating-conic-gradient(from -90deg at 50% 130%, rgba(255,255,255,.20) 0 6deg, transparent 6deg 12deg),
+    linear-gradient(160deg,var(--blue2),var(--blue));
+}
+.hero label{font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.hero select{
+  font:inherit;font-weight:700;margin-left:8px;padding:4px 8px;border:3px solid var(--ink);
+  background:var(--paper);color:var(--ink);border-radius:0;
+}
+.total{
+  font-family:Bangers,"Arial Black",sans-serif;font-size:clamp(3.4rem,15vw,6rem);line-height:1;
+  margin:8px 0 2px;color:var(--paper);text-shadow:4px 4px 0 var(--red),7px 7px 0 var(--ink);
+}
+.hero p{margin:4px 0 2px;font-size:1.05rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.stat{border:4px solid var(--ink);box-shadow:var(--shadow);padding:12px 8px;text-align:center;background:var(--white)}
+.stat:nth-child(1){background:#fff}
+.stat:nth-child(2){background:var(--paper)}
+.stat:nth-child(3){background:#ffb3b5}
+.stat .num{font-family:Bangers,"Arial Black",sans-serif;font-size:clamp(1.7rem,7vw,2.6rem);line-height:1.05;display:block}
+.stat .lbl{font-weight:700;font-size:.92rem}
+h2{font-family:Bangers,"Arial Black",sans-serif;font-weight:400;letter-spacing:.05em;font-size:2rem;margin:0 0 12px}
+.months{display:grid;gap:8px}
+.month{display:grid;grid-template-columns:86px 1fr 84px;align-items:center;gap:10px;font-weight:700}
+.bar{height:22px;border:3px solid var(--ink);background:#fff;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0;width:0;background:repeating-linear-gradient(45deg,var(--red) 0 12px,#ff5a4e 12px 24px)}
+.month:nth-child(3n) .bar i{background:repeating-linear-gradient(45deg,var(--blue2) 0 12px,var(--cyan) 12px 24px)}
+.month:nth-child(3n+2) .bar i{background:repeating-linear-gradient(45deg,#f5a400 0 12px,var(--paper) 12px 24px)}
+.month .amt{text-align:right;font-variant-numeric:tabular-nums}
+.controls{display:grid;gap:12px}
+.controls .row{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.controls .row{grid-template-columns:2fr 1fr}}
+input,select,textarea{
+  font:inherit;width:100%;padding:11px 12px;border:3px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);
+}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--cyan);outline-offset:1px}
+button{
+  font:inherit;font-weight:700;cursor:pointer;border:3px solid var(--ink);border-radius:0;
+  background:var(--white);color:var(--ink);padding:10px 16px;box-shadow:4px 4px 0 var(--ink);
+}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn-add{
+  width:100%;background:var(--red);color:#fff;font-family:Bangers,"Arial Black",sans-serif;
+  font-size:1.7rem;letter-spacing:.05em;padding:12px;
+}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-yellow{background:var(--paper)}
+.tools{display:flex;flex-wrap:wrap;gap:12px}
+.tools button{flex:1 1 150px}
+.list{display:grid;gap:16px}
+.card{
+  position:relative;background:var(--white);border:4px solid var(--ink);box-shadow:var(--shadow);
+  padding:16px 16px 14px;overflow:hidden;
+}
+.card::before{
+  content:"";position:absolute;inset:0 auto 0 0;width:12px;
+  background:repeating-linear-gradient(180deg,var(--red) 0 16px,var(--paper) 16px 32px,var(--blue2) 32px 48px);
+}
+.card .inner{margin-left:12px}
+.card h3{margin:0 92px 4px 0;font-size:1.35rem;line-height:1.2}
+.price{
+  position:absolute;top:12px;right:12px;background:var(--paper);border:3px solid var(--ink);
+  font-family:Bangers,"Arial Black",sans-serif;font-size:1.45rem;padding:2px 10px;transform:rotate(2deg);
+}
+.meta{margin:2px 0;color:#333}
+.date-chip{
+  display:inline-block;background:var(--ink);color:var(--paper);font-weight:700;
+  padding:2px 9px;margin-bottom:8px;font-size:.92rem;
+}
+.notes{margin:8px 0 0;font-style:italic}
+.card .actions{display:flex;gap:10px;margin-top:12px}
+.card .actions button{flex:1;padding:8px}
+.empty{text-align:center;padding:28px 16px}
+.empty .pow{
+  display:inline-block;font-family:Bangers,"Arial Black",sans-serif;font-size:2.4rem;color:var(--red);
+  transform:rotate(-4deg);text-shadow:3px 3px 0 var(--paper),5px 5px 0 var(--ink);
+}
+dialog{
+  border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink);background:var(--white);color:var(--ink);
+  width:min(94vw,520px);padding:0;max-height:92vh;overflow:auto;
+}
+dialog::backdrop{background:rgba(10,10,40,.55)}
+dialog form{padding:20px;display:grid;gap:13px}
+dialog label{font-weight:700;display:grid;gap:5px}
+dialog .hint{font-weight:400;font-size:.9rem;color:#444}
+.dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+footer{text-align:center;font-weight:700;margin-top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:520px){
+  .stats{grid-template-columns:1fr 1fr}
+  .stat:nth-child(3){grid-column:1/-1}
+  .month{grid-template-columns:74px 1fr 76px}
+}
+@media(prefers-color-scheme:dark){
+  body{background:radial-gradient(circle, rgba(255,216,61,.16) 1.6px, transparent 1.7px) 0 0/18px 18px,linear-gradient(160deg,#101d4d,#0a1233);color:var(--ink)}
+  .tagline{background:var(--paper)}
+  footer{color:var(--paper)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Mis compras<br>de cómics</h1>
+    <div class="tagline">¡El botín comiquero, euro a euro!</div>
+  </header>
+
+  <section class="panel hero" aria-labelledby="total-label">
+    <label id="total-label" for="year">Gasto total en</label>
+    <select id="year" aria-label="Año seleccionado"></select>
+    <div class="total" id="total">0,00 €</div>
+    <p id="hero-sub">Sin compras todavía. ¡A por el primer botín!</p>
+  </section>
+
+  <section class="stats" aria-label="Resumen del año">
+    <div class="stat"><span class="num" id="count">0</span><span class="lbl">cómics comprados</span></div>
+    <div class="stat"><span class="num" id="average">—</span><span class="lbl">precio medio</span></div>
+    <div class="stat"><span class="num" id="top-month">—</span><span class="lbl" id="top-month-lbl">mes más caro</span></div>
+  </section>
+
+  <section class="panel" aria-labelledby="months-h">
+    <h2 id="months-h">Gasto mes a mes</h2>
+    <div class="months" id="months"></div>
+  </section>
+
+  <section class="panel controls" aria-label="Añadir y buscar compras">
+    <button class="btn-add" id="add-btn" type="button">+ ¡Añadir compra!</button>
+    <div class="row">
+      <div>
+        <label class="sr" for="search">Buscar compras</label>
+        <input id="search" type="search" placeholder="Buscar por título, editorial o tienda…" autocomplete="off">
+      </div>
+      <div>
+        <label class="sr" for="month-filter">Filtrar por mes</label>
+        <select id="month-filter"></select>
+      </div>
+    </div>
+    <div class="tools">
+      <button class="btn-blue" id="export-btn" type="button">Exportar copia (JSON)</button>
+      <button class="btn-yellow" id="import-btn" type="button">Importar copia</button>
+      <input class="sr" id="import-file" type="file" accept="application/json,.json">
+    </div>
+  </section>
+
+  <main>
+    <h2 id="list-h" style="color:#fff;text-shadow:3px 3px 0 var(--ink)">Tus compras</h2>
+    <div class="list" id="list"></div>
+  </main>
+
+  <footer>Los datos se guardan solo en este navegador. Exporta una copia de vez en cuando. 💥</footer>
+</div>
+
+<dialog id="editor" aria-labelledby="editor-title">
+  <form id="editor-form" method="dialog">
+    <h2 id="editor-title">Añadir compra</h2>
+    <input type="hidden" id="f-id">
+    <label>Título *
+      <input id="f-title" required maxlength="200" placeholder="Ej.: Batman 1">
+    </label>
+    <label>Precio pagado (€) *
+      <input id="f-price" required inputmode="decimal" placeholder="Ej.: 4,60">
+      <span class="hint">Lo pagado de verdad, con descuentos incluidos.</span>
+    </label>
+    <label>Fecha de compra *
+      <input id="f-date" type="date" required>
+    </label>
+    <label>Editorial
+      <input id="f-publisher" maxlength="80" placeholder="Ej.: Panini">
+    </label>
+    <label>Tienda
+      <input id="f-store" maxlength="80" placeholder="Ej.: Mi librería">
+    </label>
+    <label>Notas
+      <textarea id="f-notes" rows="3" maxlength="500" placeholder="Algo que quieras recordar…"></textarea>
+    </label>
+    <div class="dialog-actions">
+      <button type="button" id="cancel-btn">Cancelar</button>
+      <button type="submit" class="btn-blue" id="save-btn">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+"use strict";
+const STORAGE_KEY = "mis-compras-de-comics-v1";
+const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const eur = new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"});
+const $ = id => document.getElementById(id);
+
+
+function load(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(raw === null) return [];
+  try{
+    const data = JSON.parse(raw);
+    return Array.isArray(data) ? data.filter(validPurchase) : [];
+  }catch{ return []; }
+}
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(purchases)); }
+function validPurchase(p){
+  return p && typeof p.title === "string" && Number.isFinite(p.priceCents) &&
+    typeof p.purchasedOn === "string" && /^\d{4}-\d{2}-\d{2}$/.test(p.purchasedOn);
+}
+function esc(s){
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function fmtDate(iso){
+  const [y,m,d] = iso.split("-").map(Number);
+  return new Date(y, m-1, d).toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});
+}
+function parsePrice(text){
+  const n = Number(String(text).trim().replace(/\s/g,"").replace(",","."));
+  return Number.isFinite(n) && n >= 0 ? Math.round(n*100) : null;
+}
+
+let purchases = load();
+let selectedYear = (() => {
+  const years = purchases.map(p => Number(p.purchasedOn.slice(0,4)));
+  return years.length ? Math.max(...years) : new Date().getFullYear();
+})();
+
+function renderYears(){
+  const years = new Set(purchases.map(p => Number(p.purchasedOn.slice(0,4))));
+  years.add(selectedYear); years.add(new Date().getFullYear());
+  const sorted = [...years].sort((a,b)=>b-a);
+  $("year").innerHTML = sorted.map(y =>
+    `<option value="${y}"${y===selectedYear?" selected":""}>${y}</option>`).join("");
+}
+function renderMonthFilter(){
+  const current = $("month-filter").value || "all";
+  $("month-filter").innerHTML =
+    `<option value="all">Todos los meses</option>` +
+    MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
+  $("month-filter").value = current;
+}
+function yearPurchases(){
+  return purchases.filter(p => Number(p.purchasedOn.slice(0,4)) === selectedYear);
+}
+function render(){
+  renderYears(); renderMonthFilter();
+  const yp = yearPurchases();
+  const total = yp.reduce((s,p)=>s+p.priceCents,0);
+  $("total").textContent = eur.format(total/100);
+  $("hero-sub").textContent = yp.length
+    ? `En ${selectedYear} llevas ${yp.length} ${yp.length===1?"cómic":"cómics"} en la saca.`
+    : `Sin compras en ${selectedYear} todavía. ¡A por el primer botín!`;
+  $("count").textContent = yp.length;
+  $("average").textContent = yp.length ? eur.format(total/yp.length/100) : "—";
+
+  const byMonth = Array(12).fill(0);
+  yp.forEach(p => { byMonth[Number(p.purchasedOn.slice(5,7))-1] += p.priceCents; });
+  const maxMonth = Math.max(...byMonth);
+  if(maxMonth > 0){
+    const idx = byMonth.indexOf(maxMonth);
+    $("top-month").textContent = MONTHS[idx];
+    $("top-month-lbl").textContent = `mes más caro · ${eur.format(maxMonth/100)}`;
+  }else{
+    $("top-month").textContent = "—";
+    $("top-month-lbl").textContent = "mes más caro";
+  }
+  $("months").innerHTML = MONTHS.map((m,i)=>`
+    <div class="month">
+      <span>${m}</span>
+      <div class="bar" role="img" aria-label="${m}: ${eur.format(byMonth[i]/100)}">
+        <i style="width:${maxMonth ? Math.round(byMonth[i]/maxMonth*100) : 0}%"></i>
+      </div>
+      <span class="amt">${eur.format(byMonth[i]/100)}</span>
+    </div>`).join("");
+
+  const q = $("search").value.trim().toLowerCase();
+  const mf = $("month-filter").value;
+  const visible = yp
+    .filter(p => mf === "all" || Number(p.purchasedOn.slice(5,7)) === Number(mf))
+    .filter(p => !q || [p.title,p.publisher,p.store,p.notes].join(" ").toLowerCase().includes(q))
+    .sort((a,b)=> b.purchasedOn.localeCompare(a.purchasedOn));
+
+  $("list").innerHTML = visible.length ? visible.map(p=>`
+    <article class="card">
+      <div class="inner">
+        <span class="date-chip">${esc(fmtDate(p.purchasedOn))}</span>
+        <h3>${esc(p.title)}</h3>
+        <div class="price">${eur.format(p.priceCents/100)}</div>
+        ${p.publisher ? `<p class="meta">Editorial: ${esc(p.publisher)}</p>` : ""}
+        ${p.store ? `<p class="meta">Tienda: ${esc(p.store)}</p>` : ""}
+        ${p.notes ? `<p class="notes">${esc(p.notes)}</p>` : ""}
+        <div class="actions">
+          <button type="button" data-edit="${esc(p.id)}">Editar</button>
+          <button type="button" data-delete="${esc(p.id)}">Borrar</button>
+        </div>
+      </div>
+    </article>`).join("")
+  : `<div class="panel empty"><span class="pow">¡0 cómics!</span>
+       <p>${yp.length ? "Ninguna compra coincide con la búsqueda o el filtro." : "Todavía no hay compras este año. Pulsa «¡Añadir compra!» y a por el botín."}</p></div>`;
+}
+
+function openEditor(purchase){
+  $("editor-title").textContent = purchase ? "Editar compra" : "Añadir compra";
+  $("f-id").value = purchase?.id ?? "";
+  $("f-title").value = purchase?.title ?? "";
+  $("f-price").value = purchase ? (purchase.priceCents/100).toFixed(2).replace(".",",") : "";
+  $("f-date").value = purchase?.purchasedOn ?? new Date().toISOString().slice(0,10);
+  $("f-publisher").value = purchase?.publisher ?? "";
+  $("f-store").value = purchase?.store ?? "";
+  $("f-notes").value = purchase?.notes ?? "";
+  $("editor").showModal();
+  $("f-title").focus();
+}
+
+$("add-btn").addEventListener("click", ()=>openEditor(null));
+$("cancel-btn").addEventListener("click", ()=>$("editor").close());
+$("year").addEventListener("change", e => { selectedYear = Number(e.target.value); render(); });
+$("search").addEventListener("input", render);
+$("month-filter").addEventListener("change", render);
+
+$("editor-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const priceCents = parsePrice($("f-price").value);
+  if(priceCents === null){ alert("Escribe un precio válido, por ejemplo 9,95."); return; }
+  const data = {
+    title: $("f-title").value.trim(),
+    priceCents,
+    purchasedOn: $("f-date").value,
+    publisher: $("f-publisher").value.trim(),
+    store: $("f-store").value.trim(),
+    notes: $("f-notes").value.trim()
+  };
+  if(!data.title || !data.purchasedOn) return;
+  const id = $("f-id").value;
+  if(id){
+    const i = purchases.findIndex(p=>String(p.id)===id);
+    if(i>=0) purchases[i] = {...purchases[i], ...data};
+  }else{
+    purchases.push({id: Date.now().toString(36)+Math.random().toString(36).slice(2,7), ...data});
+  }
+  selectedYear = Number(data.purchasedOn.slice(0,4));
+  save(); $("editor").close(); render();
+});
+
+$("list").addEventListener("click", e => {
+  const editId = e.target.dataset?.edit;
+  const deleteId = e.target.dataset?.delete;
+  if(editId){
+    const p = purchases.find(x=>String(x.id)===editId);
+    if(p) openEditor(p);
+  }
+  if(deleteId){
+    const p = purchases.find(x=>String(x.id)===deleteId);
+    if(p && confirm(`¿Borrar «${p.title}» (${eur.format(p.priceCents/100)})? No se puede deshacer.`)){
+      purchases = purchases.filter(x=>String(x.id)!==deleteId);
+      save(); render();
+    }
+  }
+});
+
+$("export-btn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(purchases,null,2)],{type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `mis-compras-de-comics-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+$("import-btn").addEventListener("click", ()=>$("import-file").click());
+$("import-file").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if(!file) return;
+  try{
+    const data = JSON.parse(await file.text());
+    if(!Array.isArray(data) || !data.every(validPurchase)) throw new Error("formato");
+    if(!confirm(`La copia contiene ${data.length} compras y sustituirá a las ${purchases.length} actuales. ¿Seguir?`)) return;
+    purchases = data.map(p=>({
+      id: p.id ?? Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+      title: p.title, priceCents: p.priceCents, purchasedOn: p.purchasedOn,
+      publisher: p.publisher ?? "", store: p.store ?? "", notes: p.notes ?? ""
+    }));
+    if(purchases.length) selectedYear = Math.max(...purchases.map(p=>Number(p.purchasedOn.slice(0,4))));
+    save(); render();
+    alert("Copia importada. ¡Botín a salvo!");
+  }catch{
+    alert("Ese archivo no parece una copia válida de Mis compras de cómics.");
+  }
+});
+
+render();
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
