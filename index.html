@@ -206,6 +206,8 @@ footer{text-align:center;font-weight:700;margin-top:8px}
     <label>Título *
       <input id="f-title" required maxlength="200" placeholder="Ej.: Batman 1">
     </label>
+    <button type="button" class="btn-yellow" id="panini-btn">🔎 Buscar en Panini</button>
+    <span class="hint" style="margin-top:-6px">Abre la búsqueda de ese título en panini.es para ver su precio de venta al público (el precio sin el 5 % de descuento de su tienda web) y su portada.</span>
     <label>Precio pagado (€) *
       <input id="f-price" required inputmode="decimal" placeholder="Ej.: 4,60">
       <span class="hint">Lo pagado de verdad, con descuentos incluidos.</span>
@@ -364,6 +366,12 @@ function openEditor(purchase){
 }
 
 $("add-btn").addEventListener("click", ()=>openEditor(null));
+$("panini-btn").addEventListener("click", () => {
+  const title = $("f-title").value.trim();
+  if(!title){ alert("Escribe primero el título del cómic y luego pulsa «Buscar en Panini»."); $("f-title").focus(); return; }
+  const url = "https://www.panini.es/shp_esp_es/catalogsearch/result/?q=" + encodeURIComponent(title);
+  window.open(url, "_blank", "noopener");
+});
 $("cancel-btn").addEventListener("click", ()=>$("editor").close());
 $("year").addEventListener("change", e => { selectedYear = Number(e.target.value); render(); });
 $("search").addEventListener("input", render);

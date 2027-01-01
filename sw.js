@@ -1,5 +1,5 @@
 "use strict";
-const CACHE = "mis-compras-de-comics-v3";
+const CACHE = "mis-compras-de-comics-v4";
 const ASSETS = [
   ".",
   "index.html",
