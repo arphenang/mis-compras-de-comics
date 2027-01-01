@@ -101,6 +101,11 @@ button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
   background:repeating-linear-gradient(180deg,var(--red) 0 16px,var(--paper) 16px 32px,var(--blue2) 32px 48px);
 }
 .card .inner{margin-left:12px}
+.card .layout{display:flex;gap:14px;align-items:flex-start}
+.cover{flex:0 0 84px;width:84px;aspect-ratio:2/3;object-fit:cover;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:var(--paper)}
+.cover-fallback{flex:0 0 84px;width:84px;aspect-ratio:2/3;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:repeating-conic-gradient(from -90deg at 50% 130%,#fff 0 8deg,var(--paper) 8deg 16deg);display:flex;align-items:center;justify-content:center;font-family:Bangers,"Arial Black",sans-serif;font-size:1.5rem;color:var(--red);text-shadow:2px 2px 0 #fff}
+.card .body{flex:1;min-width:0}
+@media(max-width:420px){.cover,.cover-fallback{flex-basis:64px;width:64px}}
 .card h3{margin:0 92px 4px 0;font-size:1.35rem;line-height:1.2}
 .price{
   position:absolute;top:12px;right:12px;background:var(--paper);border:3px solid var(--ink);
@@ -214,6 +219,10 @@ footer{text-align:center;font-weight:700;margin-top:8px}
     <label>Tienda
       <input id="f-store" maxlength="80" placeholder="Ej.: Mi librería">
     </label>
+    <label>Portada (enlace a la imagen)
+      <input id="f-cover" type="url" maxlength="1000" placeholder="Ej.: https://www.panini.es/media/…">
+      <span class="hint">Opcional. Pega el enlace de la portada, por ejemplo el de la ficha de Panini.</span>
+    </label>
     <label>Notas
       <textarea id="f-notes" rows="3" maxlength="500" placeholder="Algo que quieras recordar…"></textarea>
     </label>
@@ -320,7 +329,9 @@ function render(){
 
   $("list").innerHTML = visible.length ? visible.map(p=>`
     <article class="card">
-      <div class="inner">
+      <div class="inner layout">
+        ${p.coverUrl ? `<img class="cover" src="${esc(p.coverUrl)}" alt="Portada de ${esc(p.title)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;cover-fallback&quot;>¡POW!</div>'">` : `<div class="cover-fallback" aria-hidden="true">¡POW!</div>`}
+        <div class="body">
         <span class="date-chip">${esc(fmtDate(p.purchasedOn))}</span>
         <h3>${esc(p.title)}</h3>
         <div class="price">${eur.format(p.priceCents/100)}</div>
@@ -330,6 +341,7 @@ function render(){
         <div class="actions">
           <button type="button" data-edit="${esc(p.id)}">Editar</button>
           <button type="button" data-delete="${esc(p.id)}">Borrar</button>
+        </div>
         </div>
       </div>
     </article>`).join("")
@@ -345,6 +357,7 @@ function openEditor(purchase){
   $("f-date").value = purchase?.purchasedOn ?? new Date().toISOString().slice(0,10);
   $("f-publisher").value = purchase?.publisher ?? "";
   $("f-store").value = purchase?.store ?? "";
+  $("f-cover").value = purchase?.coverUrl ?? "";
   $("f-notes").value = purchase?.notes ?? "";
   $("editor").showModal();
   $("f-title").focus();
@@ -366,6 +379,7 @@ $("editor-form").addEventListener("submit", e => {
     purchasedOn: $("f-date").value,
     publisher: $("f-publisher").value.trim(),
     store: $("f-store").value.trim(),
+    coverUrl: $("f-cover").value.trim(),
     notes: $("f-notes").value.trim()
   };
   if(!data.title || !data.purchasedOn) return;
@@ -416,7 +430,7 @@ $("import-file").addEventListener("change", async e => {
     purchases = data.map(p=>({
       id: p.id ?? Date.now().toString(36)+Math.random().toString(36).slice(2,7),
       title: p.title, priceCents: p.priceCents, purchasedOn: p.purchasedOn,
-      publisher: p.publisher ?? "", store: p.store ?? "", notes: p.notes ?? ""
+      publisher: p.publisher ?? "", store: p.store ?? "", coverUrl: p.coverUrl ?? "", notes: p.notes ?? ""
     }));
     if(purchases.length) selectedYear = Math.max(...purchases.map(p=>Number(p.purchasedOn.slice(0,4))));
     save(); render();
